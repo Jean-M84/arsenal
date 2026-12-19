@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1015">
+<title>Arsenal</title>
+<link rel="icon" href="icone/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icone/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arsenal">
+<style>
+  :root {
+    --bg: #0d1015;
+    --ink: #eef1f5;
+    --muted: #8b95a3;
+    --card-top: #1c222b;
+    --card-bot: #12161c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(1000px 520px at 50% -8%, rgba(255, 140, 40, .20), transparent 62%),
+      radial-gradient(800px 500px at 100% 100%, rgba(255, 70, 40, .10), transparent 60%),
+      repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 2px, transparent 2px 14px),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) 20px 40px;
+    -webkit-user-select: none; user-select: none;
+  }
+  header { max-width: 1180px; margin: 0 auto 28px; text-align: center; }
+  h1 {
+    margin: 12px 0 4px;
+    font-family: Impact, "Arial Narrow Bold", "Franklin Gothic Medium", sans-serif;
+    font-weight: 400;
+    font-size: clamp(46px, 9vw, 92px);
+    letter-spacing: .12em;
+    line-height: 1;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #fff6d8 0%, #ffc04d 45%, #ff6a2a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 24px rgba(255, 110, 30, .35));
+  }
+  .sub { margin: 0; color: var(--muted); letter-spacing: .08em; font-size: 15px; }
+  .bar {
+    margin: 22px auto 0; display: inline-flex; align-items: center; gap: 16px;
+    padding: 8px 10px 8px 18px; border-radius: 999px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+    backdrop-filter: blur(6px);
+  }
+  .bar label { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+  input[type=range] { width: 130px; accent-color: #ff8a2a; }
+  .bar button {
+    appearance: none; border: 0; cursor: pointer; color: #1a1006; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; font-size: 14px;
+    background: linear-gradient(180deg, #ffd27a, #ff9a3a);
+  }
+  .bar button:active { transform: scale(.96); }
+
+  .grid {
+    max-width: 1180px; margin: 0 auto;
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  .card {
+    --a: #ff8a2a;
+    position: relative; appearance: none; text-align: left; cursor: pointer; color: inherit;
+    font: inherit; padding: 0; overflow: hidden;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: linear-gradient(165deg, var(--card-top), var(--card-bot));
+    box-shadow: 0 14px 30px -18px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card::before {            /* halo derrière le dessin */
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(60% 55% at 50% 46%, color-mix(in srgb, var(--a) 30%, transparent), transparent 72%);
+    opacity: .55; transition: opacity .25s ease;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-5px); outline: none;
+    border-color: color-mix(in srgb, var(--a) 70%, transparent);
+    box-shadow: 0 22px 44px -18px color-mix(in srgb, var(--a) 60%, transparent), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .card:hover::before, .card:focus-visible::before { opacity: 1; }
+  .card:active { transform: translateY(-1px) scale(.985); }
+
+  .art { position: relative; padding: 26px 40px 0 34px; }
+  .art svg { display: block; width: 100%; height: auto; max-height: 172px; overflow: visible;
+             filter: drop-shadow(0 10px 10px rgba(0,0,0,.55)); }
+  .ground { position: absolute; left: 12%; right: 12%; bottom: -4px; height: 14px; border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); }
+
+  .meta { position: relative; display: flex; align-items: flex-end; justify-content: space-between;
+          padding: 14px 18px 18px; }
+  .nom { font-family: Impact, "Arial Narrow Bold", sans-serif; font-size: 24px; letter-spacing: .06em;
+         text-transform: uppercase; line-height: 1.05; }
+  .type { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; }
+  .key {
+    position: absolute; top: 14px; left: 14px; z-index: 2;
+    width: 26px; height: 26px; display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 8px; background: rgba(0,0,0,.25);
+  }
+
+  .eq { position: absolute; top: -30px; right: 18px; z-index: 2;
+        display: flex; align-items: flex-end; gap: 3px; height: 24px; opacity: .25; transition: opacity .2s; }
+  .eq i { display: block; width: 4px; height: 6px; border-radius: 2px; background: var(--a); }
+  .playing .eq { opacity: 1; }
+  .playing .eq i { animation: eq .5s ease-in-out infinite alternate; }
+  .eq i:nth-child(2) { animation-delay: .12s !important; }
+  .eq i:nth-child(3) { animation-delay: .26s !important; }
+  .eq i:nth-child(4) { animation-delay: .06s !important; }
+  .eq i:nth-child(5) { animation-delay: .20s !important; }
+  @keyframes eq { from { height: 5px; } to { height: 24px; } }
+
+  .prog { position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--p, 0) * 100%);
+          background: linear-gradient(90deg, transparent, var(--a)); }
+
+  .playing { border-color: color-mix(in srgb, var(--a) 85%, transparent);
+             box-shadow: 0 0 0 1px color-mix(in srgb, var(--a) 60%, transparent), 0 20px 50px -16px var(--a); }
+  .playing .art svg { animation: kick .32s ease-out; }
+  .shake.playing .art svg { animation: shake .5s ease-out; }
+  @keyframes kick  { 0% { transform: translateX(-9px) rotate(-1.6deg); } 100% { transform: none; } }
+  @keyframes shake { 0%,100% { transform: none; } 15% { transform: translate(-7px, 4px) rotate(-1.5deg); }
+                     35% { transform: translate(6px, -5px) rotate(1.2deg); } 60% { transform: translate(-4px, 3px); } 80% { transform: translate(3px, -2px); } }
+
+  /* effets dans les dessins */
+  .fx { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .playing .fx.once { animation: boom .5s ease-out both; }
+  .playing .fx.loop { animation: flick .1s linear infinite alternate; }
+  .playing .fx.puff { animation: puff 1.6s ease-out both; }
+  .playing .fx.fire { animation: fire .18s ease-in-out infinite alternate; transform-origin: left center; }
+  @keyframes boom  { 0% { opacity: 1; transform: scale(.35); } 55% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.35); } }
+  @keyframes flick { from { opacity: .55; transform: scale(.75) rotate(0deg); } to { opacity: 1; transform: scale(1.1) rotate(22deg); } }
+  @keyframes puff  { 0% { opacity: .0; transform: translate(-10px, 6px) scale(.4); } 20% { opacity: .95; }
+                     100% { opacity: 0; transform: translate(26px, -22px) scale(1.7); } }
+  @keyframes fire  { from { opacity: .85; transform: scale(.94, .88); } to { opacity: 1; transform: scale(1.05, 1.12); } }
+
+  footer { max-width: 1180px; margin: 30px auto 0; text-align: center; color: #5d6773; font-size: 12.5px; }
+  @media (max-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .nom { font-size: 17px; } .art { padding: 22px 22px 0 16px; } .meta { padding: 10px 12px 14px; } .eq { top: -26px; right: 12px; transform: scale(.8); transform-origin: top right; }
+    .bar { flex-wrap: wrap; justify-content: center; border-radius: 22px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- Définitions partagées par tous les dessins -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3eaf0"/><stop offset=".45" stop-color="#9aa8b6"/><stop offset="1" stop-color="#55626f"/>
+    </linearGradient>
+    <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7b8896"/><stop offset=".5" stop-color="#4a5562"/><stop offset="1" stop-color="#262e37"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c98a52"/><stop offset="1" stop-color="#6d4020"/>
+    </linearGradient>
+    <linearGradient id="olive" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a9d5e"/><stop offset="1" stop-color="#3f4d25"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7dc8a"/><stop offset="1" stop-color="#a97a2a"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2563f"/><stop offset="1" stop-color="#8c2416"/>
+    </linearGradient>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d6672"/><stop offset=".5" stop-color="#2f363f"/><stop offset="1" stop-color="#14181d"/>
+    </linearGradient>
+    <linearGradient id="flameOut" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffcf4a"/><stop offset=".55" stop-color="#ff6a1f"/><stop offset="1" stop-color="#d42a10" stop-opacity=".0"/>
+    </linearGradient>
+    <linearGradient id="flameIn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="fireball">
+      <stop offset="0" stop-color="#fff9dc"/><stop offset=".35" stop-color="#ffcf4a"/><stop offset=".7" stop-color="#ff6a1f"/><stop offset="1" stop-color="#d42a10" stop-opacity="0"/>
+    </radialGradient>
+    <g id="flash">
+      <polygon points="0,-36 8,-13 32,-19 15,0 32,19 8,13 0,36 -8,13 -32,19 -15,0 -32,-19 -8,-13" fill="#ff9a2a"/>
+      <polygon points="0,-22 5,-8 19,-11 9,0 19,11 5,8 0,22 -5,8 -19,11 -9,0 -19,-11 -5,-8" fill="#ffe27a"/>
+      <circle r="9" fill="#fffdf0"/>
+    </g>
+    <g id="smokeCloud">
+      <circle cx="0" cy="0" r="16" fill="#cfd5db"/><circle cx="16" cy="-8" r="13" fill="#e4e8ec"/>
+      <circle cx="-10" cy="-14" r="12" fill="#bcc3cb"/><circle cx="8" cy="-20" r="10" fill="#e9edf0"/>
+    </g>
+  </defs>
+</svg>
+
+<header>
+  <h1>Arsenal</h1>
+  <p class="sub">Touche une arme pour l'entendre</p>
+  <div class="bar">
+    <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume"></label>
+    <button id="stop" type="button">Tout arrêter</button>
+  </div>
+</header>
+
+<main class="grid">
+
+  <!-- 1. Revolver -->
+  <button class="card" style="--a:#ffb23e" data-son="sons/revolver.mp3" aria-label="Revolver">
+    <span class="key">1</span>
+    <div class="art">
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <path d="M70 88 L108 100 L92 168 Q89 178 78 175 L50 166 Q42 163 44 155 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <path d="M62 150 L86 158 M66 134 L92 142 M70 118 L96 126" stroke="#3b2210" stroke-width="2" opacity=".5"/>
+        <path d="M62 70 L128 62 L128 112 L100 114 L84 108 L66 96 Z" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <path d="M64 70 L44 50 L60 46 L80 66 Z" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="150" y="68" width="142" height="20" rx="3" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="150" y="90" width="118" height="12" rx="3" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <path d="M284 60 L292 60 L292 70 L284 70 Z" fill="#dfe6ec" stroke="#1d242c" stroke-width="1.5"/>
+        <rect x="110" y="58" width="52" height="54" rx="10" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <g stroke="#4a5663" stroke-width="3" stroke-linecap="round"><path d="M124 66 V104"/><path d="M136 64 V106"/><path d="M148 66 V104"/></g>
+        <path d="M96 112 Q96 148 130 140 Q144 136 142 112" fill="none" stroke="#6b7886" stroke-width="6" stroke-linecap="round"/>
+        <path d="M116 112 Q120 126 126 130" fill="none" stroke="#c9d3dc" stroke-width="4" stroke-linecap="round"/>
+        <g transform="translate(306 78)"><g class="fx once"><use href="#flash" transform="scale(1.15)"/></g></g>
+      </svg>
+      <span class="ground"></span>
+    </div>
+    <div class="meta"><div><span class="nom">Revolver</span><span class="type">1 coup</span></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="prog"></span>
+  </button>
+
+  <!-- 2. Fusil à pompe -->
+  <button class="card" style="--a:#ff5b3a" data-son="sons/fusil-a-pompe.mp3" aria-label="Fusil à pompe">
+    <span class="key">2</span>
+    <div class="art">
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <path d="M8 96 L72 82 L72 120 L24 142 Q10 148 8 134 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <path d="M20 108 L60 98 M20 122 L60 112" stroke="#3b2210" stroke-width="2" opacity=".45"/>
+        <rect x="134" y="76" width="176" height="12" rx="3" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="134" y="92" width="150" height="10" rx="5" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="66" y="72" width="74" height="42" rx="6" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="86" y="80" width="34" height="8" rx="2" fill="#151a20"/>
+        <rect x="166" y="88" width="64" height="26" rx="9" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <g stroke="#3b2210" stroke-width="2" opacity=".55"><path d="M178 92 V110"/><path d="M188 92 V110"/><path d="M198 92 V110"/><path d="M208 92 V110"/><path d="M218 92 V110"/></g>
+        <path d="M92 114 Q96 138 118 130 L122 114" fill="none" stroke="#6b7886" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="305" cy="72" r="3.5" fill="#dfe6ec"/>
+        <g transform="translate(240 168)">
+          <rect x="0" y="0" width="30" height="12" rx="3" fill="url(#red)" stroke="#4a1208" stroke-width="1.5"/>
+          <rect x="0" y="0" width="10" height="12" rx="3" fill="url(#brass)" stroke="#6b4a14" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(276 172) rotate(-14)">
+          <rect x="0" y="0" width="30" height="12" rx="3" fill="url(#red)" stroke="#4a1208" stroke-width="1.5"/>
+          <rect x="0" y="0" width="10" height="12" rx="3" fill="url(#brass)" stroke="#6b4a14" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(318 82)"><g class="fx once"><use href="#flash" transform="scale(1.5)"/></g></g>
+      </svg>
+      <span class="ground"></span>
+    </div>
+    <div class="meta"><div><span class="nom">Fusil à pompe</span><span class="type">1 coup</span></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="prog"></span>
+  </button>
+
+  <!-- 3. Fusil d'assaut -->
+  <button class="card" style="--a:#ffd23a" data-son="sons/fusil-d-assaut.mp3" aria-label="Fusil d'assaut">
+    <span class="key">3</span>
+    <div class="art">
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <path d="M6 90 L58 86 L62 118 L16 128 Q6 128 6 118 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <path d="M108 112 L138 112 Q156 150 150 170 L120 176 Q126 146 108 112 Z" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <path d="M118 128 Q128 142 126 160" stroke="#9aa8b6" stroke-width="2" fill="none" opacity=".5"/>
+        <path d="M70 112 L92 112 L90 152 Q88 158 80 156 L64 150 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <path d="M56 80 L154 80 L154 114 L56 116 Z" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <path d="M60 80 Q100 70 154 76 L154 82 L60 84 Z" fill="url(#steel)" stroke="#1d242c" stroke-width="1.5"/>
+        <rect x="118" y="90" width="22" height="6" rx="2" fill="#151a20"/>
+        <rect x="154" y="76" width="100" height="6" rx="3" fill="url(#steel)" stroke="#1d242c" stroke-width="1.5"/>
+        <path d="M154 90 L226 92 L226 114 L154 114 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <path d="M154 86 L226 86 L226 92 L154 92 Z" fill="url(#steelDark)" stroke="#1d242c" stroke-width="1.5"/>
+        <g stroke="#3b2210" stroke-width="2" opacity=".5"><path d="M170 96 V110"/><path d="M182 96 V110"/><path d="M194 96 V110"/><path d="M206 96 V110"/></g>
+        <rect x="226" y="93" width="68" height="7" rx="2" fill="url(#steel)" stroke="#1d242c" stroke-width="1.5"/>
+        <path d="M262 94 L266 78 L271 78 L271 94 Z" fill="#c8d2dc" stroke="#1d242c" stroke-width="1.5"/>
+        <rect x="292" y="90" width="14" height="13" rx="2" fill="url(#steelDark)" stroke="#1d242c" stroke-width="1.5"/>
+        <path d="M94 116 Q98 138 116 132" fill="none" stroke="#6b7886" stroke-width="6" stroke-linecap="round"/>
+        <g transform="translate(322 96)"><g class="fx loop"><use href="#flash" transform="scale(1.2)"/></g></g>
+      </svg>
+      <span class="ground"></span>
+    </div>
+    <div class="meta"><div><span class="nom">Fusil d'assaut</span><span class="type">rafale de 3</span></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="prog"></span>
+  </button>
+
+  <!-- 4. Mitrailleuse -->
+  <button class="card" style="--a:#ffa21f" data-son="sons/mitrailleuse.mp3" aria-label="Mitrailleuse">
+    <span class="key">4</span>
+    <div class="art">
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <path d="M222 106 L206 176 M232 106 L254 176" stroke="url(#steel)" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M198 178 H216 M246 178 H264" stroke="#9aa8b6" stroke-width="6" stroke-linecap="round"/>
+        <path d="M4 90 L52 84 L56 116 L14 122 Q4 122 4 112 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <rect x="50" y="76" width="112" height="42" rx="5" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="78" y="66" width="62" height="12" rx="3" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="58" y="84" width="40" height="7" rx="2" fill="#151a20"/>
+        <rect x="100" y="120" width="48" height="38" rx="4" fill="url(#olive)" stroke="#232b12" stroke-width="2"/>
+        <rect x="108" y="130" width="32" height="7" rx="2" fill="#d8e0b8" opacity=".55"/>
+        <path d="M140 120 Q158 104 142 92" fill="none" stroke="#6d4f14" stroke-width="10" stroke-linecap="round"/>
+        <path d="M140 120 Q158 104 142 92" fill="none" stroke="url(#brass)" stroke-width="8" stroke-linecap="round" stroke-dasharray="5 2.5"/>
+        <rect x="160" y="82" width="96" height="24" rx="5" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <g fill="#1d242c"><circle cx="174" cy="94" r="3.6"/><circle cx="188" cy="94" r="3.6"/><circle cx="202" cy="94" r="3.6"/><circle cx="216" cy="94" r="3.6"/><circle cx="230" cy="94" r="3.6"/><circle cx="244" cy="94" r="3.6"/></g>
+        <rect x="254" y="88" width="42" height="12" rx="3" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="292" y="84" width="12" height="20" rx="2" fill="url(#steel)" stroke="#1d242c" stroke-width="1.5"/>
+        <path d="M70 118 L90 118 L88 148 Q86 154 78 152 L66 146 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <path d="M100 118 Q102 136 118 130" fill="none" stroke="#6b7886" stroke-width="5" stroke-linecap="round" transform="translate(-14 0)"/>
+        <g transform="translate(318 94)"><g class="fx loop"><use href="#flash" transform="scale(1.25)"/></g></g>
+      </svg>
+      <span class="ground"></span>
+    </div>
+    <div class="meta"><div><span class="nom">Mitrailleuse</span><span class="type">rafale</span></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="prog"></span>
+  </button>
+
+  <!-- 5. Grenade -->
+  <button class="card shake" style="--a:#9bc24a" data-son="sons/grenade.mp3" aria-label="Grenade">
+    <span class="key">5</span>
+    <div class="art">
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <defs><clipPath id="gBody"><ellipse cx="160" cy="116" rx="50" ry="60"/></clipPath></defs>
+        <ellipse cx="160" cy="116" rx="50" ry="60" fill="url(#olive)" stroke="#222b11" stroke-width="2.5"/>
+        <g clip-path="url(#gBody)" stroke="#232c11" stroke-width="2.4" fill="none" opacity=".75">
+          <path d="M141 50 Q116 116 141 182"/><path d="M160 50 V182"/><path d="M179 50 Q204 116 179 182"/>
+          <path d="M122 50 Q92 116 122 182"/><path d="M198 50 Q228 116 198 182"/>
+          <path d="M100 84 Q160 98 220 84"/><path d="M100 104 Q160 118 220 104"/><path d="M100 124 Q160 138 220 124"/>
+          <path d="M100 144 Q160 158 220 144"/><path d="M100 164 Q160 178 220 164"/>
+        </g>
+        <ellipse cx="140" cy="86" rx="14" ry="26" fill="#fff" opacity=".13" transform="rotate(14 140 86)"/>
+        <rect x="146" y="44" width="28" height="18" rx="3" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="140" y="34" width="40" height="13" rx="3" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <path d="M178 38 L212 42 Q224 48 222 76 L218 100 L206 98 L210 72 Q210 58 176 52 Z" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <circle cx="132" cy="38" r="12" fill="none" stroke="#a97a2a" stroke-width="4.5"/>
+        <path d="M144 39 L134 39" stroke="#c99a3a" stroke-width="4" stroke-linecap="round"/>
+        <g transform="translate(160 112)"><g class="fx once"><circle r="62" fill="url(#fireball)"/><use href="#flash" transform="scale(2.4)"/></g></g>
+      </svg>
+      <span class="ground"></span>
+    </div>
+    <div class="meta"><div><span class="nom">Grenade</span><span class="type">explosion</span></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="prog"></span>
+  </button>
+
+  <!-- 6. Lance-roquettes -->
+  <button class="card shake" style="--a:#ff6a2a" data-son="sons/lance-roquettes.mp3" aria-label="Lance-roquettes">
+    <span class="key">6</span>
+    <div class="art">
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <path d="M82 80 L40 62 L40 120 L82 102 Z" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="76" y="78" width="168" height="26" rx="5" fill="url(#olive)" stroke="#232b12" stroke-width="2"/>
+        <rect x="118" y="78" width="70" height="26" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <g stroke="#3b2210" stroke-width="2" opacity=".5"><path d="M130 82 V100"/><path d="M142 82 V100"/><path d="M154 82 V100"/><path d="M166 82 V100"/><path d="M178 82 V100"/></g>
+        <path d="M238 68 L272 62 Q308 78 308 91 Q308 104 272 120 L238 114 Z" fill="url(#olive)" stroke="#232b12" stroke-width="2"/>
+        <path d="M284 68 Q312 80 312 91 Q312 102 284 114 Q296 91 284 68 Z" fill="url(#red)" stroke="#4a1208" stroke-width="2"/>
+        <path d="M244 72 V110" stroke="#232b12" stroke-width="3"/>
+        <path d="M92 104 L114 104 L110 146 Q108 152 100 150 L88 144 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <path d="M134 104 L152 104 L148 142 L132 142 Z" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <path d="M114 106 Q118 126 134 122" fill="none" stroke="#6b7886" stroke-width="5" stroke-linecap="round"/>
+        <rect x="112" y="60" width="62" height="16" rx="4" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <circle cx="170" cy="68" r="6" fill="#1b2a38" stroke="#1d242c" stroke-width="2"/><circle cx="168" cy="66" r="2" fill="#7fc4ff"/>
+        <rect x="124" y="74" width="8" height="6" fill="#6b7886"/><rect x="154" y="74" width="8" height="6" fill="#6b7886"/>
+        <g transform="translate(34 92)"><g class="fx once"><use href="#flash" transform="scale(1.7)"/></g></g>
+      </svg>
+      <span class="ground"></span>
+    </div>
+    <div class="meta"><div><span class="nom">Lance-roquettes</span><span class="type">tir</span></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="prog"></span>
+  </button>
+
+  <!-- 7. Canon -->
+  <button class="card shake" style="--a:#e0a458" data-son="sons/canon.mp3" aria-label="Canon">
+    <span class="key">7</span>
+    <div class="art">
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <path d="M66 118 L238 118 L252 152 L54 152 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2.5"/>
+        <path d="M70 134 H246" stroke="#3b2210" stroke-width="2" opacity=".5"/>
+        <path d="M44 108 Q44 82 72 82 L232 94 L232 122 L72 130 Q44 130 44 108 Z" fill="url(#iron)" stroke="#0c0f12" stroke-width="2.5"/>
+        <path d="M70 90 L226 101" stroke="#9aa8b6" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+        <rect x="98" y="86" width="9" height="42" rx="3" fill="url(#steelDark)" stroke="#0c0f12" stroke-width="2"/>
+        <rect x="160" y="90" width="9" height="38" rx="3" fill="url(#steelDark)" stroke="#0c0f12" stroke-width="2"/>
+        <rect x="226" y="88" width="20" height="40" rx="5" fill="url(#iron)" stroke="#0c0f12" stroke-width="2.5"/>
+        <circle cx="36" cy="106" r="9" fill="url(#iron)" stroke="#0c0f12" stroke-width="2"/>
+        <g stroke="#3b2210" stroke-width="3">
+          <circle cx="104" cy="156" r="25" fill="url(#wood)"/><circle cx="104" cy="156" r="6" fill="#2b2f35"/>
+          <circle cx="212" cy="156" r="25" fill="url(#wood)"/><circle cx="212" cy="156" r="6" fill="#2b2f35"/>
+        </g>
+        <g stroke="#3b2210" stroke-width="2.5" opacity=".7">
+          <path d="M104 131 V181 M79 156 H129 M86 138 L122 174 M122 138 L86 174"/>
+          <path d="M212 131 V181 M187 156 H237 M194 138 L230 174 M230 138 L194 174"/>
+        </g>
+        <g fill="url(#iron)" stroke="#0c0f12" stroke-width="2"><circle cx="284" cy="172" r="10"/><circle cx="304" cy="172" r="10"/><circle cx="294" cy="156" r="10"/></g>
+        <g transform="translate(262 108)"><g class="fx once"><use href="#flash" transform="scale(1.7)"/></g></g>
+        <g transform="translate(272 92)"><g class="fx puff"><use href="#smokeCloud" transform="scale(1.4)"/></g></g>
+      </svg>
+      <span class="ground"></span>
+    </div>
+    <div class="meta"><div><span class="nom">Canon</span><span class="type">tir</span></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="prog"></span>
+  </button>
+
+  <!-- 8. Lance-flamme -->
+  <button class="card" style="--a:#ff7a1c" data-son="sons/lance-flamme.mp3" aria-label="Lance-flamme">
+    <span class="key">8</span>
+    <div class="art">
+      <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+        <rect x="14" y="52" width="34" height="100" rx="15" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="50" y="62" width="34" height="90" rx="15" fill="url(#olive)" stroke="#232b12" stroke-width="2"/>
+        <rect x="20" y="42" width="22" height="12" rx="3" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <rect x="56" y="52" width="22" height="12" rx="3" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <g stroke="#1d242c" stroke-width="3" opacity=".6"><path d="M14 80 H48"/><path d="M14 124 H48"/><path d="M50 88 H84"/><path d="M50 128 H84"/></g>
+        <path d="M30 42 Q70 -6 126 82" fill="none" stroke="#14181d" stroke-width="7" stroke-linecap="round"/>
+        <path d="M84 138 Q110 164 146 128" fill="none" stroke="#14181d" stroke-width="7" stroke-linecap="round"/>
+        <rect x="112" y="84" width="96" height="15" rx="5" fill="url(#steelDark)" stroke="#1d242c" stroke-width="2"/>
+        <path d="M130 98 L152 98 L148 132 L130 132 Z" fill="url(#wood)" stroke="#3b2210" stroke-width="2"/>
+        <path d="M156 100 Q160 120 174 116" fill="none" stroke="#6b7886" stroke-width="5" stroke-linecap="round"/>
+        <rect x="204" y="80" width="18" height="23" rx="4" fill="url(#steel)" stroke="#1d242c" stroke-width="2"/>
+        <path d="M222 86 L228 91 L222 96 Z" fill="#ffb23e"/>
+        <g transform="translate(224 91)">
+          <g class="fx fire">
+            <path d="M0 0 C16 -26 44 -36 78 -22 C70 -14 92 -6 84 4 C98 14 70 36 48 24 C36 34 14 22 0 0 Z" fill="url(#flameOut)"/>
+            <path d="M0 0 C14 -14 32 -20 54 -12 C50 -6 64 -2 58 4 C66 10 46 20 34 14 C24 18 10 10 0 0 Z" fill="url(#flameIn)"/>
+          </g>
+        </g>
+      </svg>
+      <span class="ground"></span>
+    </div>
+    <div class="meta"><div><span class="nom">Lance-flamme</span><span class="type">jet de feu</span></div>
+      <div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <span class="prog"></span>
+  </button>
+
+</main>
+
+<footer>Raccourcis : touches 1 à 8, Échap pour tout arrêter. Sons issus d'OpenGameArt, voir sons/SOURCES.md.</footer>
+
+<script>
+(() => {
+  const cards = [...document.querySelectorAll('.card')];
+  const vol = document.getElementById('vol');
+  const actifs = new Set();                       // tous les sons en cours
+
+  cards.forEach((card) => {
+    const base = new Audio(card.dataset.son);     // préchargé, joué directement dans la page
+    base.preload = 'auto';
+    let enCours = 0;
+
+    card.addEventListener('click', () => {
+      const a = base.cloneNode();                  // un clone par clic : les sons peuvent se superposer
+      a.volume = parseFloat(vol.value);
+      actifs.add(a); enCours++;
+
+      card.classList.remove('playing'); void card.offsetWidth; card.classList.add('playing');
+
+      a.addEventListener('timeupdate', () => {
+        if (a.duration) card.style.setProperty('--p', a.currentTime / a.duration);
+      });
+      const fin = () => {
+        actifs.delete(a);
+        if (--enCours <= 0) { enCours = 0; card.classList.remove('playing'); card.style.setProperty('--p', 0); }
+      };
+      a.addEventListener('ended', fin, { once: true });
+      a.addEventListener('pause', () => { if (!a.ended) fin(); }, { once: true });
+      a.play().catch(fin);
+    });
+  });
+
+  const toutArreter = () => [...actifs].forEach((a) => a.pause());
+  document.getElementById('stop').addEventListener('click', toutArreter);
+  vol.addEventListener('input', () => actifs.forEach((a) => (a.volume = parseFloat(vol.value))));
+
+  // Mode appli hors ligne : seulement si la page est servie en https (ou localhost)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') return toutArreter();
+    const i = parseInt(e.key, 10);
+    if (i >= 1 && i <= cards.length && !e.repeat) cards[i - 1].click();
+  });
+})();
+</script>
+</body>
+</html>
