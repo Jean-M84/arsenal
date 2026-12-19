@@ -1,6 +1,6 @@
 // Service worker : met la page et les sons en cache pour un usage hors ligne.
 // Ne fonctionne qu'en https (ou localhost). Changer VERSION après toute modification pour forcer la mise à jour.
-const VERSION = "arsenal-v1";
+const VERSION = "arsenal-v2";
 const FICHIERS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icone/icon.svg", "./icone/icon-192.png", "./icone/icon-512.png", "./icone/icon-maskable-512.png", "./icone/apple-touch-icon.png",

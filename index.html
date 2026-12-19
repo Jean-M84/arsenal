@@ -33,7 +33,9 @@
     font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     padding: max(20px, env(safe-area-inset-top)) 20px 40px;
     -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
   }
+  .card { touch-action: manipulation; }
   header { max-width: 1180px; margin: 0 auto 28px; text-align: center; }
   h1 {
     margin: 12px 0 4px;
@@ -458,10 +460,14 @@
     base.preload = 'auto';
     let enCours = 0;
 
-    card.addEventListener('click', () => {
-      const a = base.cloneNode();                  // un clone par clic : les sons peuvent se superposer
+    let appuye = false;                            // doigt ou bouton encore appuyé
+    let repetitions = 0;                           // nombre de relances pendant l'appui
+    let courant = null;                            // son en cours pour cette carte
+
+    const jouer = () => {
+      const a = base.cloneNode();                  // un clone par lecture : les sons peuvent se superposer
       a.volume = parseFloat(vol.value);
-      actifs.add(a); enCours++;
+      actifs.add(a); enCours++; courant = a;
 
       card.classList.remove('playing'); void card.offsetWidth; card.classList.add('playing');
 
@@ -472,10 +478,31 @@
         actifs.delete(a);
         if (--enCours <= 0) { enCours = 0; card.classList.remove('playing'); card.style.setProperty('--p', 0); }
       };
-      a.addEventListener('ended', fin, { once: true });
+      a.addEventListener('ended', () => {
+        fin();
+        if (appuye) { repetitions++; jouer(); }    // appui maintenu : on relance
+      }, { once: true });
       a.addEventListener('pause', () => { if (!a.ended) fin(); }, { once: true });
       a.play().catch(fin);
+    };
+
+    const relacher = () => {
+      if (!appuye) return;
+      appuye = false;
+      // Un tap court laisse le son finir. Après une relance, le relâchement coupe le son.
+      if (repetitions > 0 && courant) courant.pause();
+    };
+
+    // Doigt, souris ou stylet : un son tout de suite, puis relance tant que l'appui dure
+    card.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      appuye = true; repetitions = 0; jouer();
     });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => card.addEventListener(t, relacher));
+    card.addEventListener('contextmenu', (e) => e.preventDefault());   // pas de menu au doigt long
+
+    // Clavier (Entrée, espace, touches 1 à 8) : un seul son. Les clics souris/doigt sont déjà gérés plus haut.
+    card.addEventListener('click', (e) => { if (e.detail === 0) jouer(); });
   });
 
   const toutArreter = () => [...actifs].forEach((a) => a.pause());
